@@ -619,6 +619,10 @@ body {
   padding: 0;
 }
 
+.relay-wait .status {
+  margin: 0;
+}
+
 .relay-card {
   width: min(100%, 640px);
   margin: 0 auto 14px;

@@ -470,6 +470,12 @@
     return wrap;
   }
 
+  function relayWaiting() {
+    var wrap = node("div", "relay relay-wait");
+    wrap.appendChild(waitingNode("다음 답변을 기다려요"));
+    return wrap;
+  }
+
   function relayCard(item, meeting) {
     var wrap = node("div", "relay");
     var card = node("div", "relay-card");
@@ -500,6 +506,7 @@
       var meeting = parseMeeting(item.message);
       if (item.meeting_id && (item.turn_index || 1) >= 2) {
         frag.appendChild(state.tidy ? relayPill(item, meeting) : relayCard(item, meeting));
+        if (item.status === "pending") frag.appendChild(relayWaiting());
       } else {
         frag.appendChild(userBubble(item, meeting));
       }
