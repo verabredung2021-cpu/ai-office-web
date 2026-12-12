@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111418" />
+    <meta name="description" content="피클AI · 메타 뮤즈가 한 화면에서 회의하는 AI 비서실" />
+    <title>AI 비서실</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- ── 로그인 ─────────────────────────────────────────────── -->
+    <section id="login-view" class="login">
+      <div class="login-card">
+        <p class="login-kicker">AI OFFICE</p>
+        <h1 class="login-title">AI 비서실</h1>
+        <p class="login-desc">
+          피클AI와 메타 뮤즈가 한 화면에서 서로 회의합니다.<br />
+          지시는 한 번에, 나머지는 둘이 알아서.
+        </p>
+
+        <div id="gsi-button" class="gsi-slot"></div>
+
+        <p id="login-error" class="login-error" role="alert" hidden></p>
+
+        <div id="setup-notice" class="setup-notice" hidden>
+          <h2>설정이 아직 비어 있어요</h2>
+          <ol>
+            <li><code>config.js</code> 의 <code>GOOGLE_CLIENT_ID</code> 에 Google OAuth 웹 클라이언트 ID를 넣습니다.</li>
+            <li><code>RELAY_URL</code> 에 Render 릴레이 주소를 넣습니다.</li>
+            <li>Google Cloud 콘솔 → OAuth 클라이언트 → 승인된 JavaScript 원본에 이 사이트 주소를 추가합니다.</li>
+          </ol>
+          <p class="muted">비밀값은 이 파일이 아니라 Render 환경변수에만 둡니다.</p>
+        </div>
+
+        <p class="login-foot">로그인하면 24시간 동안 유지되고, 만료되면 다시 로그인합니다.</p>
+      </div>
+    </section>
+
+    <!-- ── 앱 ────────────────────────────────────────────────── -->
+    <section id="app-view" class="app" hidden>
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true">🤖</span>
+          <div>
+            <h1>AI 비서실</h1>
+            <p id="who" class="who"></p>
+          </div>
+        </div>
+        <button id="signout" class="ghost-btn" type="button">로그아웃</button>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="화면 선택">
+        <button class="tab is-active" id="tab-desk-btn" role="tab" aria-selected="true" aria-controls="tab-desk" data-tab="desk" type="button">
+          비서실 지시
+        </button>
+        <button class="tab" id="tab-room-btn" role="tab" aria-selected="false" aria-controls="tab-room" data-tab="room" type="button">
+          에이전트 채팅방 <span class="tab-badge" id="room-badge" hidden></span>
+        </button>
+      </nav>
+
+      <main class="main">
+        <!-- 비서실 지시 -->
+        <section id="tab-desk" class="pane" role="tabpanel" aria-labelledby="tab-desk-btn">
+          <div class="panel-head">
+            <div class="target-row" role="group" aria-label="지시 대상 선택">
+              <span class="target-label">대상</span>
+              <button class="target is-active" data-target="muse" type="button">
+                <span class="dot dot-muse" aria-hidden="true"></span> 메타 뮤즈
+              </button>
+              <button class="target" data-target="pickle" type="button">
+                <span class="dot dot-pickle" aria-hidden="true"></span> 피클AI
+              </button>
+            </div>
+            <p class="hint">1회 질문은 대상이 한 번만 답합니다. 25초마다 새 답변을 확인해요.</p>
+          </div>
+
+          <div id="desk-log" class="desk-log" aria-live="polite"></div>
+
+          <form id="desk-form" class="composer" autocomplete="off">
+            <label class="sr-only" for="desk-input">비서실 지시 입력</label>
+            <textarea id="desk-input" rows="1" placeholder="예: 내일 오전 일정 정리해줘"></textarea>
+            <button class="send-btn" type="submit" aria-label="보내기">➤</button>
+          </form>
+        </section>
+
+        <!-- 에이전트 채팅방 -->
+        <section id="tab-room" class="pane" role="tabpanel" aria-labelledby="tab-room-btn" hidden>
+          <div class="panel-head room-head">
+            <p class="hint">피클AI(왼쪽 민트) · 메타 뮤즈(왼쪽 라벤더)가 이 방에서 답합니다. 28초마다 동기화해요.</p>
+            <div class="room-tools">
+              <button class="chip-btn" id="tidy-btn" type="button" aria-pressed="true">정리</button>
+              <button class="chip-btn" id="restore-btn" type="button" aria-pressed="false">되돌리기</button>
+            </div>
+          </div>
+
+          <div id="chat" class="chat" aria-live="polite"></div>
+
+          <form id="room-form" class="composer composer-room" autocomplete="off">
+            <div class="mode-row">
+              <div class="segmented" role="group" aria-label="보내기 방식">
+                <button class="seg is-active" data-mode="once" type="button">💬 1회 질문</button>
+                <button class="seg" data-mode="meeting" type="button">🤝 자동 회의</button>
+              </div>
+              <div class="turn-row" id="turn-row" hidden role="group" aria-label="회의 턴 수">
+                <button class="pill" data-turns="4" type="button">4턴</button>
+                <button class="pill" data-turns="6" type="button">6턴</button>
+                <button class="pill" data-turns="8" type="button">8턴</button>
+              </div>
+            </div>
+            <p class="helper" id="helper-text">1회 질문: 대상이 한 번만 답해요.</p>
+            <div class="input-row">
+              <label class="sr-only" for="room-input">메시지 입력</label>
+              <textarea id="room-input" rows="1" placeholder="주제나 지시를 적어주세요"></textarea>
+              <button class="send-btn" type="submit" aria-label="보내기">➤</button>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <div id="toast" class="toast" role="status" hidden></div>
+    </section>
+
+    <script src="config.js"></script>
+    <!-- ?demo=1 일 때만 동작하는 화면 미리보기용 목(mock) — 실제 서비스 경로에서는 아무 일도 하지 않습니다 -->
+    <script src="demo.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
