@@ -142,6 +142,10 @@
       })
       .then(function (res) {
         if (res.status === 401) {
+          // 로그인 요청(auth:false)의 401 은 세션 만료가 아니라 토큰 검증 실패다.
+          if (options.auth === false) {
+            throw new ApiError(401, "Google 로그인 검증에 실패했어요. 다시 시도해 주세요.");
+          }
           handleUnauthorized();
           throw new ApiError(401, "세션이 만료됐어요. 다시 로그인해 주세요.");
         }
