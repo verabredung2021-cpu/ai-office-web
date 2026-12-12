@@ -906,6 +906,23 @@ textarea::placeholder {
   }
 }
 
+/* ── 좁은 화면: 채팅방 헤더 세로 배치 ─────────────────── */
+@media (max-width: 560px) {
+  .room-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .room-head .hint {
+    flex: none;
+  }
+
+  .room-tools {
+    justify-content: flex-end;
+  }
+}
+
 /* ── 390px 모바일 ──────────────────────────────────────── */
 @media (max-width: 430px) {
   .app-header {
