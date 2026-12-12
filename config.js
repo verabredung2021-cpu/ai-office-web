@@ -7,6 +7,6 @@
  *    허용 이메일·API 키·세션 키는 모두 릴레이(Render) 환경변수에만 둔다.
  */
 window.AI_OFFICE_CONFIG = {
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
-  RELAY_URL: "https://your-relay.onrender.com",
+  GOOGLE_CLIENT_ID: "641959713683-bmlqiir0lr9l1e1l42tmjsugntr1ec62.apps.googleusercontent.com",
+  RELAY_URL: "https://ai-office-relay-dxmh.onrender.com",
 };
